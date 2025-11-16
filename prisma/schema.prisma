@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Note: Using strings for Role and AccountType for SQLite compatibility.
+// Valid values:
+// Role: 'ADMIN' | 'ACCOUNTANT' | 'VIEWER'
+// AccountType: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE'
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  role      String   @default("VIEWER")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  journalEntries JournalEntry[]
+}
+
+model Account {
+  id         String      @id @default(cuid())
+  code       String      @unique
+  name       String
+  type       String
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  journalLines JournalLine[]
+}
+
+model JournalEntry {
+  id           String         @id @default(cuid())
+  date         DateTime       @default(now())
+  description  String?
+  createdById  String
+  createdBy    User           @relation(fields: [createdById], references: [id])
+  posted       Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  lines        JournalLine[]
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id])
+
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  description    String?
+  debit          Decimal      @default(0)
+  credit         Decimal      @default(0)
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// Optional models kept for compatibility
+model Transaction {
+  id        String     @id @default(cuid())
+  date      DateTime   @default(now())
+  concept   String
+  description String?
+  quantity  Float?
+  unitPrice Float?
+  totalAmount Float?
+  transactionType String?
+  category  String?
+  client    String?
+  reference String?
+  notes     String?
+  createdBy String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model DailyBalance {
+  id        String     @id @default(cuid())
+  date      DateTime   @unique
+  opening   Decimal
+  inflow    Decimal    @default(0)
+  outflow   Decimal    @default(0)
+  closing   Decimal
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}

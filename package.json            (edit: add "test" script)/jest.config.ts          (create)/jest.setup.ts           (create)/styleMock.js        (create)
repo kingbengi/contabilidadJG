@@ -1,0 +1,49 @@
+{
+  "name": "libro-diario-gas",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "test": "jest"
+  },
+  "dependencies": {
+    "next": "14.2.33",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "jest": "^27.0.0",
+    "ts-jest": "^27.0.0",
+    "@types/jest": "^27.0.0",
+    "jest-environment-jsdom": "^27.0.0",
+    "@testing-library/react": "^12.0.0",
+    "@testing-library/jest-dom": "^5.0.0"
+  }
+}
+
+module.exports = {
+  testEnvironment: 'jsdom',
+  moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx', 'json', 'node'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  transform: {
+    '^.+\\.(ts|tsx)$': 'ts-jest',
+  },
+};
+
+import '@testing-library/jest-dom';
+
+export {};
+
+export default {};
+
+export const mock = {};
+
+export const mockFile = 'test-file-stub';
+
+import { render, screen } from '@testing-library/react';
+import Hello from '../../components/Hello';
+
+test('renders hello world', () => {
+  render(<Hello />);
+  const linkElement = screen.getByText(/hello world/i);
+  expect(linkElement).toBeInTheDocument();
+});

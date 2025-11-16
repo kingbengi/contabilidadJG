@@ -1,0 +1,8 @@
+const { render, screen } = require('@testing-library/react');
+const Hello = require('../../Hello'); // Adjust the path as necessary
+
+test('renders hello world', () => {
+  render(<Hello />);
+  const linkElement = screen.getByText(/hello world/i);
+  expect(linkElement).toBeInTheDocument();
+});
