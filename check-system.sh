@@ -73,3 +73,4 @@ echo "1. npm install"
 echo "2. npx prisma db push"
 echo "3. npm run dev"
 echo ""
+k9

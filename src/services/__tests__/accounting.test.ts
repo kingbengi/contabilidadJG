@@ -2,8 +2,6 @@ import { createJournalEntry, AccountingError } from '../accountingService'
 import prisma from '../../lib/prisma'
 
 describe('accountingService.createJournalEntry', () => {
-  const userId = process.env.TEST_USER_ID || ''
-
   beforeAll(async () => {
     // ensure there is a user to attribute entries to - use first user
     const u = await prisma.user.findFirst()

@@ -96,41 +96,124 @@ export default function NewJournalPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8">
-      <h2 className="text-2xl font-bold mb-4">Nuevo Asiento</h2>
-      {error && <div className="bg-red-100 text-red-800 p-2 mb-4">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm">Descripción</label>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border rounded p-2" />
-        </div>
-        <div>
-          <label className="block text-sm">Creado por (user id)</label>
-          <input value={createdBy} onChange={(e) => setCreatedBy(e.target.value)} className="w-full border rounded p-2" />
-        </div>
-
-        <div>
-          <h3 className="font-semibold">Líneas</h3>
-          {lines.map((line, i) => (
-            <div key={i} className="grid grid-cols-4 gap-2 items-center mb-2">
-              <select value={line.accountId} onChange={(e) => updateLine(i, { accountId: e.target.value })} className="col-span-1 border rounded p-2">
-                <option value="">-- seleccionar cuenta --</option>
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>{`${a.code} - ${a.name}`}</option>
-                ))}
-              </select>
-              <input value={line.description || ''} onChange={(e) => updateLine(i, { description: e.target.value })} placeholder="Descripción" className="col-span-1 border rounded p-2" />
-              <input type="number" value={line.debit || 0} onChange={(e) => updateLine(i, { debit: Number(e.target.value) })} placeholder="Débito" className="col-span-1 border rounded p-2" />
-              <input type="number" value={line.credit || 0} onChange={(e) => updateLine(i, { credit: Number(e.target.value) })} placeholder="Crédito" className="col-span-1 border rounded p-2" />
+    <div className="max-w-5xl mx-auto">
+      <div className="bg-white rounded-lg shadow-md p-6">
+        <h2 className="text-3xl font-bold text-slate-800 mb-6">Nuevo Asiento Contable</h2>
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-md mb-6">{error}</div>}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Descripción del Asiento</label>
+              <input
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full border border-slate-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Ej: Compra de mercancías"
+              />
             </div>
-          ))}
-          <button type="button" onClick={addLine} className="mt-2 px-3 py-1 bg-gray-200 rounded">Añadir línea</button>
-        </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Creado por (ID de usuario)</label>
+              <input
+                value={createdBy}
+                onChange={(e) => setCreatedBy(e.target.value)}
+                className="w-full border border-slate-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Ej: user123"
+              />
+            </div>
+          </div>
 
-        <div>
-          <button type="submit" disabled={loading} className="px-4 py-2 bg-blue-600 text-white rounded">{loading ? 'Guardando...' : 'Guardar Asiento'}</button>
-        </div>
-      </form>
+          <div>
+            <h3 className="text-lg font-semibold text-slate-800 mb-4">Líneas del Asiento</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full table-auto border-collapse border border-slate-300 rounded-md">
+                <thead>
+                  <tr className="bg-slate-100">
+                    <th className="p-3 text-left font-medium text-slate-700">Cuenta</th>
+                    <th className="p-3 text-left font-medium text-slate-700">Descripción</th>
+                    <th className="p-3 text-right font-medium text-slate-700">Débito</th>
+                    <th className="p-3 text-right font-medium text-slate-700">Crédito</th>
+                    <th className="p-3 text-center font-medium text-slate-700">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((line, i) => (
+                    <tr key={i} className="border-t border-slate-200">
+                      <td className="p-3">
+                        <select
+                          value={line.accountId}
+                          onChange={(e) => updateLine(i, { accountId: e.target.value })}
+                          className="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">-- Seleccionar cuenta --</option>
+                          {accounts.map((a) => (
+                            <option key={a.id} value={a.id}>{`${a.code} - ${a.name}`}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="p-3">
+                        <input
+                          value={line.description || ''}
+                          onChange={(e) => updateLine(i, { description: e.target.value })}
+                          placeholder="Descripción línea"
+                          className="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500"
+                        />
+                      </td>
+                      <td className="p-3">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={line.debit || ''}
+                          onChange={(e) => updateLine(i, { debit: Number(e.target.value) })}
+                          placeholder="0.00"
+                          className="w-full border border-slate-300 rounded-md p-2 text-right focus:ring-2 focus:ring-blue-500"
+                        />
+                      </td>
+                      <td className="p-3">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={line.credit || ''}
+                          onChange={(e) => updateLine(i, { credit: Number(e.target.value) })}
+                          placeholder="0.00"
+                          className="w-full border border-slate-300 rounded-md p-2 text-right focus:ring-2 focus:ring-blue-500"
+                        />
+                      </td>
+                      <td className="p-3 text-center">
+                        {lines.length > 2 && (
+                          <button
+                            type="button"
+                            onClick={() => setLines((s) => s.filter((_, idx) => idx !== i))}
+                            className="text-red-600 hover:text-red-800 font-medium"
+                          >
+                            Eliminar
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              onClick={addLine}
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              Añadir Línea
+            </button>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-6 py-3 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 transition-colors font-medium"
+            >
+              {loading ? 'Guardando...' : 'Guardar Asiento'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '../../../../../lib/prisma'
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(_req: Request, { params }: { params: { id: string } }) {
   try {
     const { id } = params
     if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
